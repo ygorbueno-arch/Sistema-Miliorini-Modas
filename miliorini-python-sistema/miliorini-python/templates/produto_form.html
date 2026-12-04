@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block page_title %}{% if produto %}Editar produto{% else %}Novo produto{% endif %}{% endblock %}
+{% block content %}
+<div class="max-w-lg">
+  <form method="post" class="bg-white rounded-2xl border border-brand-100 shadow-sm p-6 space-y-4">
+    <div>
+      <label class="block text-sm font-medium text-brand-700 mb-1">Nome *</label>
+      <input name="nome" required value="{{ produto.nome if produto else '' }}"
+             class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-brand-700 mb-1">SKU *</label>
+        <input name="sku" required value="{{ produto.sku if produto else '' }}"
+               class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-brand-700 mb-1">Categoria *</label>
+        <select name="categoria" class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm">
+          {% set cats = ['Vestidos','Blusas','Calças','Saias','Acessórios','Calçados','Outros'] %}
+          {% for c in cats %}
+          <option value="{{ c }}" {% if produto and produto.categoria==c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-brand-700 mb-1">Tamanho</label>
+        <input name="tamanho" value="{{ produto.tamanho if produto else '' }}"
+               class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-brand-700 mb-1">Cor</label>
+        <input name="cor" value="{{ produto.cor if produto else '' }}"
+               class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-brand-700 mb-1">Custo (R$)</label>
+        <input name="custo" type="number" step="0.01" min="0" value="{{ produto.custo if produto else '0' }}"
+               class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-brand-700 mb-1">Preço venda (R$) *</label>
+        <input name="preco" type="number" step="0.01" min="0" required value="{{ produto.preco if produto else '' }}"
+               class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-brand-700 mb-1">Estoque</label>
+        <input name="estoque" type="number" min="0" value="{{ produto.estoque if produto else '0' }}"
+               class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-brand-700 mb-1">Estoque mínimo</label>
+        <input name="minimo" type="number" min="0" value="{{ produto.minimo if produto else '3' }}"
+               class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm" />
+      </div>
+    </div>
+    <div class="flex gap-3 pt-2">
+      <a href="{{ url_for('estoque') }}" class="flex-1 text-center px-4 py-2.5 rounded-xl border border-brand-200 text-brand-700 text-sm font-medium hover:bg-brand-50">Cancelar</a>
+      <button type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-medium">Salvar</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

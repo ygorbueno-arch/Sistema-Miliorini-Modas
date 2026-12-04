@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block page_title %}Nova entrada{% endblock %}
+{% block content %}
+{% if not produtos %}
+<div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 mb-4">
+  Cadastre produtos antes de registrar entradas.
+</div>
+{% endif %}
+<form method="post" class="max-w-2xl bg-white rounded-2xl border border-brand-100 shadow-sm p-6 space-y-5">
+  <div>
+    <label class="block text-sm font-medium text-brand-700 mb-1">Fornecedor</label>
+    <input name="fornecedor" class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm" placeholder="Opcional" />
+  </div>
+  <div>
+    <div class="flex justify-between items-center mb-2">
+      <label class="text-sm font-medium text-brand-700">Itens *</label>
+      <button type="button" onclick="addItem()" class="text-sm text-brand-600 font-medium">+ Adicionar item</button>
+    </div>
+    <div id="itens" class="space-y-3"></div>
+  </div>
+  <div class="bg-brand-50 rounded-xl p-4 flex justify-between">
+    <span class="font-medium text-brand-700">Custo total</span>
+    <span id="total" class="text-xl font-bold">R$ 0,00</span>
+  </div>
+  <div class="flex gap-3">
+    <a href="{{ url_for('entradas') }}" class="flex-1 text-center px-4 py-2.5 rounded-xl border border-brand-200 text-sm font-medium">Cancelar</a>
+    <button type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-brand-700 text-white text-sm font-medium" {% if not produtos %}disabled{% endif %}>Registrar entrada</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+const produtos = {{ produtos|tojson }};
+function fmt(v){ return 'R$ '+Number(v).toFixed(2).replace('.',','); }
+function addItem(){
+  const div = document.createElement('div');
+  div.className = 'flex flex-wrap gap-2 items-end p-3 bg-brand-50 rounded-xl item-row';
+  let opts = '<option value="">Selecione...</option>';
+  produtos.forEach(p => {
+    opts += `<option value="${p.id}" data-custo="${p.custo}">${p.nome} (${p.sku})</option>`;
+  });
+  div.innerHTML = `
+    <div class="flex-1 min-w-[160px]"><label class="text-xs text-brand-500">Produto</label>
+      <select name="produto_id[]" required class="w-full px-3 py-2 rounded-lg border border-brand-200 text-sm prod">${opts}</select></div>
+    <div class="w-20"><label class="text-xs text-brand-500">Qtd</label>
+      <input name="qtd[]" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-lg border border-brand-200 text-sm qtd"></div>
+    <div class="w-28"><label class="text-xs text-brand-500">Custo</label>
+      <input name="custo[]" type="number" step="0.01" min="0" required class="w-full px-3 py-2 rounded-lg border border-brand-200 text-sm custo"></div>
+    <button type="button" onclick="this.parentElement.remove();calc()" class="p-2 text-red-500 text-sm">✕</button>`;
+  document.getElementById('itens').appendChild(div);
+  const sel = div.querySelector('.prod');
+  const custo = div.querySelector('.custo');
+  sel.addEventListener('change', () => {
+    const o = sel.selectedOptions[0];
+    if (o && o.dataset.custo) custo.value = o.dataset.custo;
+    calc();
+  });
+  div.querySelector('.qtd').addEventListener('input', calc);
+  custo.addEventListener('input', calc);
+}
+function calc(){
+  let t = 0;
+  document.querySelectorAll('.item-row').forEach(r => {
+    t += (parseFloat(r.querySelector('.qtd').value)||0) * (parseFloat(r.querySelector('.custo').value)||0);
+  });
+  document.getElementById('total').textContent = fmt(t);
+}
+addItem();
+</script>
+{% endblock %}

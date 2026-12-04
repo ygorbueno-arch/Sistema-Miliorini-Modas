@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cupom {{ venda.codigo }}</title>
+  <style>
+    body { font-family: monospace; width: 72mm; margin: 12px auto; color: #000; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 2px 0; }
+    th { border-bottom: 1px solid #000; text-align: left; }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    hr { border: none; border-top: 1px dashed #000; margin: 8px 0; }
+    @media print { body { margin: 0; } .no-print { display: none; } }
+  </style>
+</head>
+<body onload="window.print()">
+  <div class="center">
+    {% if config.logo %}<img src="{{ config.logo }}" style="width:48px;height:48px;object-fit:cover;border-radius:50%;margin-bottom:6px" /><br>{% endif %}
+    <strong style="font-size:16px">{{ config.nome_loja }} {{ config.subtitulo }}</strong><br>
+    Comprovante de Venda
+  </div>
+  <hr>
+  <div><strong>Código:</strong> {{ venda.codigo }}</div>
+  <div><strong>Data:</strong> {{ venda.data }}</div>
+  <div><strong>Cliente:</strong> {{ venda.cliente }}</div>
+  <div><strong>Pagamento:</strong> {{ venda.pagamento }}</div>
+  <hr>
+  <table>
+    <thead><tr><th>Item</th><th class="center">Qtd</th><th class="right">Total</th></tr></thead>
+    <tbody>
+      {% for i in venda.itens %}
+      <tr>
+        <td>{{ i.nome }}</td>
+        <td class="center">{{ i.qtd }}</td>
+        <td class="right">{{ '%.2f'|format(i.qtd * i.preco) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <hr>
+  <div class="right" style="font-size:14px;font-weight:bold">TOTAL: R$ {{ '%.2f'|format(venda.total) }}</div>
+  <p class="center" style="margin-top:12px;font-size:10px">Obrigado pela preferência!<br>{{ config.nome_loja }} {{ config.subtitulo }}</p>
+  <p class="no-print center" style="margin-top:20px"><button onclick="window.print()">Imprimir</button></p>
+</body>
+</html>

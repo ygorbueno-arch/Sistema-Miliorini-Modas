@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+  <div class="bg-white rounded-2xl p-5 border border-brand-100 shadow-sm">
+    <p class="text-sm text-brand-500 font-medium">Vendas Hoje</p>
+    <p class="text-2xl font-bold text-brand-900 mt-1">{{ kpis.vendas_hoje|brl }}</p>
+    <p class="text-xs text-brand-400 mt-1">{{ kpis.vendas_hoje_qtd }} pedido(s)</p>
+  </div>
+  <div class="bg-white rounded-2xl p-5 border border-brand-100 shadow-sm">
+    <p class="text-sm text-brand-500 font-medium">Faturamento Mês</p>
+    <p class="text-2xl font-bold text-brand-900 mt-1">{{ kpis.faturamento_mes|brl }}</p>
+    <p class="text-xs text-brand-400 mt-1">{{ kpis.faturamento_mes_qtd }} venda(s)</p>
+  </div>
+  <div class="bg-white rounded-2xl p-5 border border-brand-100 shadow-sm">
+    <p class="text-sm text-brand-500 font-medium">Itens em Estoque</p>
+    <p class="text-2xl font-bold text-brand-900 mt-1">{{ kpis.total_itens }}</p>
+    <p class="text-xs text-brand-400 mt-1">{{ kpis.produtos_ativos }} produto(s)</p>
+  </div>
+  <div class="bg-white rounded-2xl p-5 border border-brand-100 shadow-sm">
+    <p class="text-sm text-brand-500 font-medium">Estoque Baixo</p>
+    <p class="text-2xl font-bold text-red-600 mt-1">{{ kpis.estoque_baixo }}</p>
+    <p class="text-xs text-brand-400 mt-1">abaixo do mínimo</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+  <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
+    <h3 class="font-semibold text-brand-900 mb-5">Vendas dos últimos 7 dias</h3>
+    <div class="h-64"><canvas id="chartVendas"></canvas></div>
+  </div>
+  <div class="bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
+    <h3 class="font-semibold text-brand-900 mb-5">Categorias em estoque</h3>
+    <div class="h-64 flex items-center justify-center"><canvas id="chartCategorias"></canvas></div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-2xl border border-brand-100 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-brand-100 flex justify-between items-center">
+      <h3 class="font-semibold text-brand-900">Últimas vendas</h3>
+      <a href="{{ url_for('vendas') }}" class="text-sm text-brand-600 font-medium">Ver todas</a>
+    </div>
+    <div class="divide-y divide-brand-50">
+      {% for v in ultimas %}
+      <div class="px-6 py-3 flex justify-between items-center hover:bg-brand-50">
+        <div>
+          <p class="font-medium text-sm text-brand-900">{{ v.cliente }}</p>
+          <p class="text-xs text-brand-400">{{ v.data }} · {{ v.codigo }}</p>
+        </div>
+        <span class="font-semibold text-brand-800">{{ v.total|brl }}</span>
+      </div>
+      {% else %}
+      <p class="px-6 py-8 text-center text-brand-400 text-sm">Nenhuma venda ainda</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-2xl border border-brand-100 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-brand-100 flex justify-between items-center">
+      <h3 class="font-semibold text-brand-900">Alertas de estoque</h3>
+      <a href="{{ url_for('estoque') }}" class="text-sm text-brand-600 font-medium">Ver estoque</a>
+    </div>
+    <div class="divide-y divide-brand-50">
+      {% for p in alertas %}
+      <div class="px-6 py-3 flex justify-between items-center hover:bg-brand-50">
+        <div>
+          <p class="font-medium text-sm text-brand-900">{{ p.nome }}</p>
+          <p class="text-xs text-brand-400">{{ p.sku }} · mín. {{ p.minimo }}</p>
+        </div>
+        <span class="font-semibold {% if p.estoque <= 0 %}text-red-600{% else %}text-amber-600{% endif %}">{{ p.estoque }} un.</span>
+      </div>
+      {% else %}
+      <p class="px-6 py-8 text-center text-brand-400 text-sm">Nenhum alerta</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const labels = {{ chart_labels|safe }};
+const values = {{ chart_values|safe }};
+const catLabels = {{ cat_labels|safe }};
+const catValues = {{ cat_values|safe }};
+if (typeof Chart !== 'undefined') {
+  new Chart(document.getElementById('chartVendas'), {
+    type: 'bar',
+    data: { labels, datasets: [{ data: values, backgroundColor: 'rgba(176,122,95,0.75)', borderRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => 'R$ '+v } }, x: { grid: { display: false } } } }
+  });
+  new Chart(document.getElementById('chartCategorias'), {
+    type: 'doughnut',
+    data: { labels: catLabels.length ? catLabels : ['Sem dados'],
+      datasets: [{ data: catLabels.length ? catValues : [1],
+        backgroundColor: ['#b07a5f','#c9a87c','#885243','#d4b8a8','#a3654f','#e6d5cb','#5c3b33'] }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+  });
+}
+</script>
+{% endblock %}

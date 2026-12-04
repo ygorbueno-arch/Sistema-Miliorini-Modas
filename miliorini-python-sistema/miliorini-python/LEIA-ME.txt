@@ -1,0 +1,51 @@
+Miliorini Modas — Sistema de Gestão e Estoque
+Python + SQLite (SQL puro)
+==============================================
+
+REQUISITOS
+----------
+- Python 3.8 ou superior
+- Flask (instalado automaticamente pelo iniciar)
+
+COMO INICIAR
+------------
+Windows:
+  Clique duas vezes em: iniciar.bat
+
+Linux / Mac:
+  ./iniciar.sh
+  (ou: python3 app.py)
+
+Abra no navegador: http://127.0.0.1:5000
+
+LOGIN
+-----
+Usuário: admin
+Senha:   admin123
+
+Altere a senha em Configurações após o primeiro acesso.
+
+DADOS
+-----
+Tudo é salvo no arquivo miliorini.db (SQLite) na mesma pasta.
+Não apague esse arquivo. Faça backup pelo menu Backup e copie o .db.
+
+FUNCIONALIDADES
+---------------
+- Login com senha
+- Dashboard com indicadores e gráficos
+- Estoque (cadastro, edição, ajuste, exclusão)
+- Vendas com baixa automática e cupom
+- Entradas de mercadoria
+- Histórico de movimentos
+- Relatórios e exportação CSV/JSON
+- Configuração de nome/logo da loja
+
+ESTRUTURA
+---------
+app.py          — aplicação web Flask
+database.py     — SQL puro (SQLite)
+templates/      — páginas HTML
+miliorini.db    — banco (criado na 1ª execução)
+requirements.txt
+iniciar.bat / iniciar.sh

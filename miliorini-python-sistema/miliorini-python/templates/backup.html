@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block page_title %}Backup{% endblock %}
+{% block content %}
+<div class="max-w-2xl space-y-6">
+  <div class="bg-white rounded-2xl border border-brand-100 shadow-sm p-6">
+    <h3 class="font-semibold text-brand-900 text-lg mb-2">Backup completo (JSON)</h3>
+    <p class="text-sm text-brand-500 mb-5">Exporta produtos, vendas, entradas e histórico. Guarde em local seguro.</p>
+    <a href="{{ url_for('backup_json') }}" class="inline-flex px-5 py-2.5 bg-brand-700 hover:bg-brand-800 text-white rounded-xl text-sm font-medium">Baixar backup JSON</a>
+  </div>
+  <div class="bg-white rounded-2xl border border-brand-100 shadow-sm p-6">
+    <h3 class="font-semibold text-brand-900 text-lg mb-2">Exportar planilhas (CSV)</h3>
+    <p class="text-sm text-brand-500 mb-5">Abre no Excel ou Google Sheets.</p>
+    <div class="flex flex-wrap gap-3">
+      <a href="{{ url_for('backup_csv', tipo='produtos') }}" class="px-4 py-2.5 border border-brand-200 rounded-xl text-sm font-medium">Produtos</a>
+      <a href="{{ url_for('backup_csv', tipo='vendas') }}" class="px-4 py-2.5 border border-brand-200 rounded-xl text-sm font-medium">Vendas</a>
+      <a href="{{ url_for('backup_csv', tipo='entradas') }}" class="px-4 py-2.5 border border-brand-200 rounded-xl text-sm font-medium">Entradas</a>
+      <a href="{{ url_for('backup_csv', tipo='historico') }}" class="px-4 py-2.5 border border-brand-200 rounded-xl text-sm font-medium">Histórico</a>
+    </div>
+  </div>
+  <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-900">
+    <p class="font-medium mb-1">Importante</p>
+    <ul class="list-disc list-inside space-y-1 text-amber-800">
+      <li>Os dados ficam no arquivo <strong>miliorini.db</strong> (SQLite) na pasta do sistema.</li>
+      <li>Faça backup regularmente do JSON e do arquivo .db.</li>
+      <li>Não apague a pasta do sistema — é lá que ficam os dados.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

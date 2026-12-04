@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block page_title %}Entradas{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+  <p class="text-brand-500 text-sm">Entradas de mercadoria com atualização de estoque</p>
+  <a href="{{ url_for('entrada_nova') }}" class="px-4 py-2.5 bg-brand-700 hover:bg-brand-800 text-white rounded-xl text-sm font-medium">Nova entrada</a>
+</div>
+<div class="bg-white rounded-2xl border border-brand-100 shadow-sm overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="bg-brand-50 text-left text-brand-600 text-xs uppercase tracking-wider">
+          <th class="px-5 py-3.5 font-semibold">Código</th>
+          <th class="px-5 py-3.5 font-semibold">Data</th>
+          <th class="px-5 py-3.5 font-semibold">Fornecedor</th>
+          <th class="px-5 py-3.5 font-semibold text-right">Custo total</th>
+          <th class="px-5 py-3.5 font-semibold text-right">Ações</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-brand-50">
+        {% for e in entradas %}
+        <tr class="table-row">
+          <td class="px-5 py-3.5 font-mono text-xs">{{ e.codigo }}</td>
+          <td class="px-5 py-3.5">{{ e.data }}</td>
+          <td class="px-5 py-3.5">{{ e.fornecedor }}</td>
+          <td class="px-5 py-3.5 text-right font-semibold">{{ e.total|brl }}</td>
+          <td class="px-5 py-3.5 text-right">
+            <a href="{{ url_for('entrada_detalhe', eid=e.id) }}" class="text-brand-600 text-sm font-medium">Ver</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="px-5 py-16 text-center text-brand-400">Nenhuma entrada registrada</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

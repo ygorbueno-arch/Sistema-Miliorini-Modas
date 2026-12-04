@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block page_title %}Relatórios{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+  <p class="text-brand-500 text-sm">Indicadores do mês atual</p>
+  <a href="{{ url_for('relatorios_csv') }}" class="px-4 py-2.5 border border-brand-200 hover:bg-brand-50 rounded-xl text-sm font-medium text-brand-800">Exportar CSV</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+  <div class="bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
+    <p class="text-sm text-brand-500">Ticket médio (mês)</p>
+    <p class="text-2xl font-bold text-brand-900 mt-2">{{ rel.ticket_medio|brl }}</p>
+  </div>
+  <div class="bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
+    <p class="text-sm text-brand-500">Margem média estimada</p>
+    <p class="text-2xl font-bold text-brand-900 mt-2">{{ '%.1f'|format(rel.margem) }}%</p>
+  </div>
+  <div class="bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
+    <p class="text-sm text-brand-500">Valor em estoque (custo)</p>
+    <p class="text-2xl font-bold text-brand-900 mt-2">{{ rel.valor_estoque|brl }}</p>
+  </div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
+    <h3 class="font-semibold text-brand-900 mb-4">Top produtos vendidos (mês)</h3>
+    <div class="space-y-3">
+      {% for t in rel.top_produtos %}
+      <div class="flex items-center gap-3">
+        <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-700 text-xs font-bold flex items-center justify-center">{{ loop.index }}</span>
+        <p class="flex-1 text-sm font-medium">{{ t.nome }}</p>
+        <span class="text-sm font-semibold">{{ t.qtd }} un.</span>
+      </div>
+      {% else %}
+      <p class="text-sm text-brand-400">Sem vendas neste mês</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="bg-white rounded-2xl p-6 border border-brand-100 shadow-sm">
+    <h3 class="font-semibold text-brand-900 mb-4">Formas de pagamento (mês)</h3>
+    <div class="h-56"><canvas id="chartPag"></canvas></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const labels = {{ pag_labels|safe }};
+const values = {{ pag_values|safe }};
+if (typeof Chart !== 'undefined') {
+  new Chart(document.getElementById('chartPag'), {
+    type: 'doughnut',
+    data: { labels: labels.length ? labels : ['Sem dados'],
+      datasets: [{ data: labels.length ? values : [1], backgroundColor: ['#b07a5f','#c9a87c','#885243','#d4b8a8','#a3654f'] }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } }
+  });
+}
+</script>
+{% endblock %}

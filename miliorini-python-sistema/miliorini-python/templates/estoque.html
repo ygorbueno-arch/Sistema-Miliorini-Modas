@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block page_title %}Estoque{% endblock %}
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+  <form method="get" class="flex flex-1 flex-wrap gap-2 max-w-xl">
+    <input type="text" name="q" value="{{ busca }}" placeholder="Buscar produto, SKU..."
+           class="flex-1 px-4 py-2.5 rounded-xl border border-brand-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-400" />
+    <select name="categoria" class="px-3 py-2.5 rounded-xl border border-brand-200 bg-white text-sm">
+      <option value="">Todas categorias</option>
+      {% for c in categorias %}
+      <option value="{{ c }}" {% if categoria==c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <button class="px-4 py-2.5 bg-brand-100 hover:bg-brand-200 text-brand-800 rounded-xl text-sm font-medium">Filtrar</button>
+  </form>
+  <a href="{{ url_for('produto_novo') }}" class="px-4 py-2.5 bg-brand-700 hover:bg-brand-800 text-white rounded-xl text-sm font-medium text-center">Novo produto</a>
+</div>
+
+<div class="bg-white rounded-2xl border border-brand-100 shadow-sm overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="bg-brand-50 text-left text-brand-600 text-xs uppercase tracking-wider">
+          <th class="px-5 py-3.5 font-semibold">Produto</th>
+          <th class="px-5 py-3.5 font-semibold">SKU</th>
+          <th class="px-5 py-3.5 font-semibold">Categoria</th>
+          <th class="px-5 py-3.5 font-semibold">Tam.</th>
+          <th class="px-5 py-3.5 font-semibold text-right">Custo</th>
+          <th class="px-5 py-3.5 font-semibold text-right">Venda</th>
+          <th class="px-5 py-3.5 font-semibold text-center">Estoque</th>
+          <th class="px-5 py-3.5 font-semibold text-center">Status</th>
+          <th class="px-5 py-3.5 font-semibold text-right">Ações</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-brand-50">
+        {% for p in produtos %}
+        <tr class="table-row">
+          <td class="px-5 py-3.5">
+            <div class="font-medium text-brand-900">{{ p.nome }}</div>
+            <div class="text-xs text-brand-400">{{ p.cor or '—' }}</div>
+          </td>
+          <td class="px-5 py-3.5 font-mono text-xs text-brand-600">{{ p.sku }}</td>
+          <td class="px-5 py-3.5 text-brand-600">{{ p.categoria }}</td>
+          <td class="px-5 py-3.5 text-brand-600">{{ p.tamanho or '—' }}</td>
+          <td class="px-5 py-3.5 text-right text-brand-600">{{ p.custo|brl }}</td>
+          <td class="px-5 py-3.5 text-right font-medium">{{ p.preco|brl }}</td>
+          <td class="px-5 py-3.5 text-center font-semibold {% if p.estoque <= p.minimo %}text-red-600{% endif %}">{{ p.estoque }}</td>
+          <td class="px-5 py-3.5 text-center">
+            {% if p.estoque <= 0 %}
+            <span class="badge-low px-2 py-0.5 rounded-full text-xs font-medium">Zerado</span>
+            {% elif p.estoque <= p.minimo %}
+            <span class="badge-mid px-2 py-0.5 rounded-full text-xs font-medium">Baixo</span>
+            {% else %}
+            <span class="badge-ok px-2 py-0.5 rounded-full text-xs font-medium">OK</span>
+            {% endif %}
+          </td>
+          <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
+            <a href="{{ url_for('produto_ajuste', pid=p.id) }}" class="text-brand-600 hover:text-brand-800 text-sm font-medium">Ajustar</a>
+            <a href="{{ url_for('produto_editar', pid=p.id) }}" class="text-brand-600 hover:text-brand-800 text-sm font-medium">Editar</a>
+            <form method="post" action="{{ url_for('produto_excluir', pid=p.id) }}" class="inline" onsubmit="return confirm('Excluir este produto?');">
+              <button type="submit" class="text-red-500 hover:text-red-700 text-sm font-medium">Excluir</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="px-5 py-16 text-center text-brand-400">Nenhum produto cadastrado</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

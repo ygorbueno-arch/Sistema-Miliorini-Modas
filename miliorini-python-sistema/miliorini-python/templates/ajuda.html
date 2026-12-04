@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block page_title %}Manual / Ajuda{% endblock %}
+{% block content %}
+<div class="max-w-3xl bg-white rounded-2xl border border-brand-100 shadow-sm p-6 md:p-8 text-sm text-brand-800 leading-relaxed space-y-6">
+  <div>
+    <h3 class="font-display text-2xl font-bold text-brand-900 mb-2">Manual do Usuário</h3>
+    <p class="text-brand-500">Sistema de Gestão e Estoque — {{ config.nome_loja }} {{ config.subtitulo }}</p>
+  </div>
+  <div>
+    <h4 class="font-semibold text-brand-900 text-base mb-2">1. Como iniciar</h4>
+    <p>Execute <strong>python app.py</strong> (ou o arquivo iniciar) e abra <strong>http://127.0.0.1:5000</strong> no navegador. Login padrão: <strong>admin / admin123</strong>.</p>
+  </div>
+  <div>
+    <h4 class="font-semibold text-brand-900 text-base mb-2">2. Estoque</h4>
+    <p>Cadastre produtos com nome, SKU, categoria, custo, preço e estoque mínimo. Use <strong>Ajustar</strong> para inventário sem editar o cadastro completo.</p>
+  </div>
+  <div>
+    <h4 class="font-semibold text-brand-900 text-base mb-2">3. Vendas e entradas</h4>
+    <p>Vendas dão baixa automática no estoque. Entradas somam ao estoque e podem atualizar o custo. Imprima o cupom na tela da venda.</p>
+  </div>
+  <div>
+    <h4 class="font-semibold text-brand-900 text-base mb-2">4. Dados e backup</h4>
+    <p>Tudo fica no arquivo <strong>miliorini.db</strong> (SQLite). Use o menu Backup para exportar JSON/CSV. Faça cópia do .db periodicamente.</p>
+  </div>
+  <div>
+    <h4 class="font-semibold text-brand-900 text-base mb-2">5. Segurança</h4>
+    <p>Altere a senha em Configurações após o primeiro acesso. Use o botão Sair ao terminar.</p>
+  </div>
+</div>
+{% endblock %}

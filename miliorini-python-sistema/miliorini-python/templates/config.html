@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block page_title %}Configurações{% endblock %}
+{% block content %}
+<div class="max-w-2xl space-y-6">
+  <form method="post" class="bg-white rounded-2xl border border-brand-100 shadow-sm p-6 space-y-4">
+    <input type="hidden" name="acao" value="identidade" />
+    <h3 class="font-semibold text-brand-900 text-lg">Identidade da loja</h3>
+    <div>
+      <label class="block text-sm font-medium text-brand-700 mb-1">Nome da loja</label>
+      <input name="nome_loja" value="{{ config.nome_loja }}" class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-brand-700 mb-1">Subtítulo</label>
+      <input name="subtitulo" value="{{ config.subtitulo }}" class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-brand-700 mb-1">Logo (URL ou deixe vazio)</label>
+      <input name="logo" value="{{ config.logo }}" class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm" placeholder="https://... ou data:image..." />
+      <p class="text-xs text-brand-400 mt-1">Opcional. Pode colar uma URL de imagem.</p>
+    </div>
+    <button type="submit" class="px-5 py-2.5 bg-brand-700 hover:bg-brand-800 text-white rounded-xl text-sm font-medium">Salvar identidade</button>
+  </form>
+
+  <form method="post" class="bg-white rounded-2xl border border-brand-100 shadow-sm p-6 space-y-4">
+    <input type="hidden" name="acao" value="senha" />
+    <h3 class="font-semibold text-brand-900 text-lg">Alterar senha</h3>
+    <p class="text-sm text-brand-500">Usuário: <strong>{{ session.get('usuario') }}</strong></p>
+    <div>
+      <label class="block text-sm font-medium text-brand-700 mb-1">Senha atual</label>
+      <input name="senha_atual" type="password" required class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-brand-700 mb-1">Nova senha</label>
+      <input name="senha_nova" type="password" required minlength="4" class="w-full px-3 py-2.5 rounded-xl border border-brand-200 text-sm" />
+    </div>
+    <button type="submit" class="px-5 py-2.5 bg-brand-700 hover:bg-brand-800 text-white rounded-xl text-sm font-medium">Alterar senha</button>
+  </form>
+
+  <div class="bg-white rounded-2xl border border-brand-100 shadow-sm p-6">
+    <h3 class="font-semibold text-brand-900 text-lg mb-2">Sessão</h3>
+    <a href="{{ url_for('logout') }}" class="inline-flex px-5 py-2.5 border border-brand-200 rounded-xl text-sm font-medium text-brand-800">Sair do sistema</a>
+  </div>
+</div>
+{% endblock %}

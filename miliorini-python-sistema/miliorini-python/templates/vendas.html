@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block page_title %}Vendas{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+  <p class="text-brand-500 text-sm">Registre vendas com baixa automática no estoque</p>
+  <a href="{{ url_for('venda_nova') }}" class="px-4 py-2.5 bg-brand-700 hover:bg-brand-800 text-white rounded-xl text-sm font-medium">Nova venda</a>
+</div>
+<div class="bg-white rounded-2xl border border-brand-100 shadow-sm overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="bg-brand-50 text-left text-brand-600 text-xs uppercase tracking-wider">
+          <th class="px-5 py-3.5 font-semibold">Código</th>
+          <th class="px-5 py-3.5 font-semibold">Data</th>
+          <th class="px-5 py-3.5 font-semibold">Cliente</th>
+          <th class="px-5 py-3.5 font-semibold">Pagamento</th>
+          <th class="px-5 py-3.5 font-semibold text-right">Total</th>
+          <th class="px-5 py-3.5 font-semibold text-right">Ações</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-brand-50">
+        {% for v in vendas %}
+        <tr class="table-row">
+          <td class="px-5 py-3.5 font-mono text-xs text-brand-600">{{ v.codigo }}</td>
+          <td class="px-5 py-3.5 text-brand-700">{{ v.data }}</td>
+          <td class="px-5 py-3.5">{{ v.cliente }}</td>
+          <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded-full text-xs bg-brand-100 text-brand-700">{{ v.pagamento }}</span></td>
+          <td class="px-5 py-3.5 text-right font-semibold">{{ v.total|brl }}</td>
+          <td class="px-5 py-3.5 text-right space-x-2">
+            <a href="{{ url_for('venda_detalhe', vid=v.id) }}" class="text-brand-600 text-sm font-medium">Ver</a>
+            <a href="{{ url_for('venda_cupom', vid=v.id) }}" target="_blank" class="text-brand-600 text-sm font-medium">Imprimir</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="px-5 py-16 text-center text-brand-400">Nenhuma venda registrada</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
